@@ -1,0 +1,101 @@
+
+{% extends "base.html" %}
+
+{% block title %}Vaccinations | PetCare{% endblock %}
+
+{% block content %}
+
+<h1>Vaccinations</h1>
+<p>View vaccination history and upcoming due dates.</p>
+
+<div class="stat-card" style="margin-top: 25px;">
+
+    <h2>Vaccination Records</h2>
+
+    <!-- Vaccination Filters -->
+    <form method="GET" action="{{ url_for('vaccinations') }}"
+          class="vaccination-filter-form">
+
+        <label for="filter">Filter by Due Date:</label>
+
+        <select name="filter" id="filter">
+            <option value="all"
+                {% if selected_filter == 'all' %}selected{% endif %}>
+                All Records
+            </option>
+
+            <option value="upcoming"
+                {% if selected_filter == 'upcoming' %}selected{% endif %}>
+                Upcoming
+            </option>
+
+            <option value="overdue"
+                {% if selected_filter == 'overdue' %}selected{% endif %}>
+                Overdue
+            </option>
+        </select>
+
+        <button type="submit">Apply Filter</button>
+
+        <a href="{{ url_for('vaccinations') }}">Reset</a>
+
+    </form>
+
+    <p class="record-count">
+        Matching Records: {{ vaccinations|length }}
+    </p>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Pet</th>
+                    <th>Vaccine</th>
+                    <th>Vaccination Date</th>
+                    <th>Next Due Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for vaccine in vaccinations %}
+                <tr>
+                    <td>{{ vaccine.vaccine_id }}</td>
+                    <td>{{ vaccine.pet_name }}</td>
+                    <td>{{ vaccine.vaccine_name }}</td>
+                    <td>{{ vaccine.vaccination_date }}</td>
+                    <td>{{ vaccine.next_due_date or '-' }}</td>
+                    <td>
+                        {% if vaccine.due_status == 'Overdue' %}
+                            <span class="vaccine-status overdue">
+                                Overdue
+                            </span>
+                        {% elif vaccine.due_status == 'Due Soon' %}
+                            <span class="vaccine-status due-soon">
+                                Due Soon
+                            </span>
+                        {% elif vaccine.due_status == 'Up to Date' %}
+                            <span class="vaccine-status up-to-date">
+                                Up to Date
+                            </span>
+                        {% else %}
+                            <span class="vaccine-status">
+                                Not Scheduled
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="6">No vaccination records found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

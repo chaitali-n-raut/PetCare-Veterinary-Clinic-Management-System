@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      {% block title %}
+        PetCare
+      {% endblock %}
+    </title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <h2 class="logo">🐾 PetCare</h2>
+
+        <nav>
+          <a href="{{ url_for('dashboard') }}">Dashboard</a>
+          <a href="{{ url_for('owners') }}">Owners</a>
+          <a href="{{ url_for('pets') }}">Pets</a>
+          <a href="{{ url_for('doctors') }}">Doctors</a>
+          <a href="{{ url_for('services') }}">Services</a>
+          <a href="{{ url_for('appointments') }}">Appointments</a>
+          <a href="{{ url_for('treatments') }}">Treatments</a>
+          <a href="{{ url_for('vaccinations') }}">Vaccinations</a>
+          <a href="{{ url_for('payments') }}">Payments</a>
+          <a href="{{ url_for('reports') }}">Reports</a>
+        </nav>
+      </aside>
+
+      <main class="main-content">
+        {% block content %}
+        {% endblock %}
+      </main>
+    </div>
+  </body>
+</html>

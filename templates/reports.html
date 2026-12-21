@@ -1,0 +1,131 @@
+
+{% extends "base.html" %}
+
+{% block title %}Reports | PetCare{% endblock %}
+
+{% block content %}
+
+<h1>SQL Reports</h1>
+<p>Explore useful information from the PetCare database.</p>
+
+<div class="stat-card" style="margin-top: 25px;">
+    <h2>1. Pets by Animal Type</h2>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Animal Type</th>
+                    <th>Total Pets</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in pet_report %}
+                <tr>
+                    <td>{{ item.animal_type }}</td>
+                    <td>{{ item.total_pets }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="stat-card" style="margin-top: 25px;">
+    <h2>2. Pets by Owner</h2>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Owner Name</th>
+                    <th>Total Pets</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in owner_report %}
+                <tr>
+                    <td>{{ item.owner_name }}</td>
+                    <td>{{ item.total_pets }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="stat-card" style="margin-top: 25px;">
+    <h2>3. Doctor-wise Appointments</h2>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Doctor Name</th>
+                    <th>Total Appointments</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in doctor_report %}
+                <tr>
+                    <td>{{ item.doctor_name }}</td>
+                    <td>{{ item.total_appointments }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="stat-card" style="margin-top: 25px;">
+    <h2>4. Payment Summary</h2>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Payment Status</th>
+                    <th>Total Payments</th>
+                    <th>Total Amount</th>
+                    <th>Average Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in payment_report %}
+                <tr>
+                    <td>{{ item.payment_status }}</td>
+                    <td>{{ item.total_payments }}</td>
+                    <td>{{ item.total_amount }}</td>
+                    <td>{{ item.average_amount }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="stat-card" style="margin-top: 25px;">
+    <h2>5. Upcoming Vaccinations</h2>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Pet Name</th>
+                    <th>Animal Type</th>
+                    <th>Vaccine</th>
+                    <th>Last Vaccination</th>
+                    <th>Next Due Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in vaccination_report %}
+                <tr>
+                    <td>{{ item.pet_name }}</td>
+                    <td>{{ item.animal_type }}</td>
+                    <td>{{ item.vaccine_name }}</td>
+                    <td>{{ item.vaccination_date }}</td>
+                    <td>{{ item.next_due_date }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

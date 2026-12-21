@@ -1,0 +1,174 @@
+
+{% extends 'base.html' %}
+
+{% block title %}
+  Pets | PetCare
+{% endblock %}
+
+{% block content %}
+
+<h1>Pet Management</h1>
+<p>View and manage registered pets.</p>
+
+<!-- ADD NEW PET -->
+<div class="stat-card" style="margin-top: 25px;">
+    <h2>Add New Pet</h2>
+
+    <form action="{{ url_for('add_pet') }}" method="POST" class="pet-form">
+
+        <label>Pet Name</label>
+        <input type="text" name="pet_name" required />
+
+        <label>Animal Type</label>
+        <select name="animal_type" required>
+            <option value="">Select Animal</option>
+            <option value="Dog">Dog</option>
+            <option value="Cat">Cat</option>
+            <option value="Rabbit">Rabbit</option>
+            <option value="Bird">Bird</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label>Breed</label>
+        <input type="text" name="breed" />
+
+        <label>Age</label>
+        <input type="number" name="age" min="0" />
+
+        <label>Gender</label>
+        <select name="gender">
+            <option value="">Select Gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Unknown">Unknown</option>
+        </select>
+
+        <label>Weight (kg)</label>
+        <input type="number" name="weight" step="0.01" min="0.01" />
+
+        <label>Pet Owner</label>
+        <select name="owner_id" required>
+            <option value="">Select Owner</option>
+            {% for owner in owners %}
+                <option value="{{ owner.owner_id }}">
+                    {{ owner.owner_name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Add Pet</button>
+    </form>
+</div>
+
+<!-- SEARCH AND FILTER -->
+<div class="stat-card" style="margin-top: 25px;">
+    <h2>Search and Filter Pets</h2>
+
+    <form action="{{ url_for('pets') }}" method="GET" class="pet-filter-form">
+
+        <label>Search by Pet Name</label>
+        <input
+            type="text"
+            name="search"
+            placeholder="Enter pet name..."
+            value="{{ search_query }}"
+        />
+
+        <label>Filter by Animal Type</label>
+        <select name="animal_type">
+            <option value="">All Animals</option>
+
+            <option value="Dog"
+                {% if selected_animal_type == 'Dog' %}selected{% endif %}>
+                Dog
+            </option>
+
+            <option value="Cat"
+                {% if selected_animal_type == 'Cat' %}selected{% endif %}>
+                Cat
+            </option>
+
+            <option value="Rabbit"
+                {% if selected_animal_type == 'Rabbit' %}selected{% endif %}>
+                Rabbit
+            </option>
+
+            <option value="Bird"
+                {% if selected_animal_type == 'Bird' %}selected{% endif %}>
+                Bird
+            </option>
+
+            <option value="Other"
+                {% if selected_animal_type == 'Other' %}selected{% endif %}>
+                Other
+            </option>
+        </select>
+
+        <button type="submit">Apply Filter</button>
+
+        <a href="{{ url_for('pets') }}">Reset</a>
+
+    </form>
+</div>
+
+<!-- PET RECORDS -->
+<div class="stat-card" style="margin-top: 25px;">
+    <h2>Pet Records</h2>
+
+    <p>Matching Records: {{ pets|length }}</p>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Pet Name</th>
+                    <th>Animal Type</th>
+                    <th>Breed</th>
+                    <th>Age</th>
+                    <th>Gender</th>
+                    <th>Weight</th>
+                    <th>Owner</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for pet in pets %}
+                    <tr>
+                        <td>{{ pet.pet_id }}</td>
+                        <td>{{ pet.pet_name }}</td>
+                        <td>{{ pet.animal_type }}</td>
+                        <td>{{ pet.breed or '-' }}</td>
+                        <td>{{ pet.age if pet.age is not none else '-' }}</td>
+                        <td>{{ pet.gender or '-' }}</td>
+                        <td>{{ pet.weight or '-' }}</td>
+                        <td>{{ pet.owner_name }}</td>
+
+                        <td>
+                            <a href="{{ url_for('edit_pet', pet_id=pet.pet_id) }}">
+                                Edit
+                            </a>
+
+                            <form
+                                action="{{ url_for('delete_pet', pet_id=pet.pet_id) }}"
+                                method="POST"
+                                style="display: inline;"
+                                onsubmit="return confirm('Are you sure you want to delete this pet?');"
+                            >
+                                <button type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+
+                {% else %}
+                    <tr>
+                        <td colspan="9">No matching pet records found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

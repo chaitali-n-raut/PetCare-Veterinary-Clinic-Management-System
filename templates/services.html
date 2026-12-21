@@ -1,0 +1,33 @@
+
+{% extends "base.html" %}
+{% block title %}Services | PetCare{% endblock %}
+{% block content %}
+<h1>Services</h1>
+<p>View available clinic services and prices.</p>
+
+<div class="stat-card" style="margin-top: 25px;">
+    <h2>Service Records</h2>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Service</th>
+                    <th>Description</th>
+                    <th>Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for service in services %}
+                <tr>
+                    <td>{{ service.service_id }}</td>
+                    <td>{{ service.service_name }}</td>
+                    <td>{{ service.description or '-' }}</td>
+                    <td>₹{{ service.price }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

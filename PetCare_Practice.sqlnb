@@ -1,0 +1,1066 @@
+-- sqlnb v1 {"connection":"MySQL · localhost"}
+-- %% sql
+SHOW DATABASES;
+
+-- %% sql
+CREATE DATABASE petcare_db;
+
+-- %% sql
+USE petcare_db;
+
+-- %% sql
+SHOW DATABASES;
+
+-- %% sql
+CREATE DATABASE IF NOT EXISTS petcare_db;
+
+USE petcare_db;
+
+SELECT DATABASE();
+
+-- %% sql
+CREATE TABLE owners (
+    owner_id INT AUTO_INCREMENT PRIMARY KEY,
+    owner_name VARCHAR(100) NOT NULL,
+    phone VARCHAR(15) NOT NULL UNIQUE,
+    email VARCHAR(100) UNIQUE,
+    address VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- %% sql
+SHOW TABLES;
+
+DESCRIBE owners;
+
+-- %% sql
+CREATE TABLE pets (
+    pet_id INT AUTO_INCREMENT PRIMARY KEY,
+    owner_id INT NOT NULL,
+    pet_name VARCHAR(100) NOT NULL,
+    animal_type VARCHAR(30) NOT NULL,
+    breed VARCHAR(60),
+    age INT,
+    gender VARCHAR(10),
+    weight DECIMAL(5,2),
+
+    CONSTRAINT fk_pet_owner
+        FOREIGN KEY (owner_id)
+        REFERENCES owners(owner_id),
+
+    CONSTRAINT chk_pet_age
+        CHECK (age IS NULL OR age >= 0),
+
+    CONSTRAINT chk_pet_weight
+        CHECK (weight IS NULL OR weight > 0),
+
+    CONSTRAINT chk_pet_gender
+        CHECK (gender IS NULL OR gender IN ('Male', 'Female', 'Unknown'))
+);
+
+-- %% sql
+DESCRIBE pets;
+
+-- %% sql
+CREATE TABLE doctors (
+    doctor_id INT AUTO_INCREMENT PRIMARY KEY,
+    doctor_name VARCHAR(100) NOT NULL,
+    specialization VARCHAR(100) NOT NULL,
+    phone VARCHAR(15) NOT NULL UNIQUE,
+    email VARCHAR(100) UNIQUE
+);
+
+-- %% sql
+DESC doctors;
+
+-- %% sql
+SHOW TABLES;
+
+-- %% sql
+CREATE TABLE services (
+    service_id INT AUTO_INCREMENT PRIMARY KEY,
+    service_name VARCHAR(100) NOT NULL UNIQUE,
+    description VARCHAR(255),
+    price DECIMAL(10,2) NOT NULL,
+    CONSTRAINT chk_service_price CHECK (price >= 0)
+);
+
+-- %% sql
+DESC services;
+
+-- %% sql
+SHOW TABLES;
+
+-- %% sql
+CREATE TABLE appointments (
+    appointment_id INT AUTO_INCREMENT PRIMARY KEY,
+    pet_id INT NOT NULL,
+    doctor_id INT NOT NULL,
+    appointment_date DATETIME NOT NULL,
+    reason VARCHAR(255),
+    status VARCHAR(20) DEFAULT 'Scheduled',
+
+    CONSTRAINT fk_appointment_pet
+        FOREIGN KEY (pet_id)
+        REFERENCES pets(pet_id),
+
+    CONSTRAINT fk_appointment_doctor
+        FOREIGN KEY (doctor_id)
+        REFERENCES doctors(doctor_id),
+
+    CONSTRAINT chk_appointment_status
+        CHECK (status IN ('Scheduled', 'Completed', 'Cancelled'))
+);
+
+-- %% sql
+DESC appointments;
+
+-- %% sql
+SHOW TABLES;
+
+-- %% sql
+CREATE TABLE appointment_services (
+    appointment_id INT NOT NULL,
+    service_id INT NOT NULL,
+    quantity INT DEFAULT 1,
+    price_at_booking DECIMAL(10,2) NOT NULL,
+
+    PRIMARY KEY (appointment_id, service_id),
+
+    CONSTRAINT fk_as_appointment
+        FOREIGN KEY (appointment_id)
+        REFERENCES appointments(appointment_id),
+
+    CONSTRAINT fk_as_service
+        FOREIGN KEY (service_id)
+        REFERENCES services(service_id),
+
+    CONSTRAINT chk_service_quantity
+        CHECK (quantity > 0),
+
+    CONSTRAINT chk_booking_price
+        CHECK (price_at_booking >= 0)
+);
+
+-- %% sql
+DESC appointment_services;
+
+-- %% sql
+CREATE TABLE treatments (
+    treatment_id INT AUTO_INCREMENT PRIMARY KEY,
+    appointment_id INT NOT NULL UNIQUE,
+    diagnosis VARCHAR(255) NOT NULL,
+    treatment_notes TEXT,
+    treatment_cost DECIMAL(10,2) NOT NULL,
+    treatment_date DATE NOT NULL,
+
+    CONSTRAINT fk_treatment_appointment
+        FOREIGN KEY (appointment_id)
+        REFERENCES appointments(appointment_id),
+
+    CONSTRAINT chk_treatment_cost
+        CHECK (treatment_cost >= 0)
+);
+
+-- %% sql
+DESC treatments;
+
+-- %% sql
+CREATE TABLE vaccinations (
+    vaccine_id INT AUTO_INCREMENT PRIMARY KEY,
+    pet_id INT NOT NULL,
+    vaccine_name VARCHAR(100) NOT NULL,
+    vaccination_date DATE NOT NULL,
+    next_due_date DATE,
+
+    CONSTRAINT fk_vaccine_pet
+        FOREIGN KEY (pet_id)
+        REFERENCES pets(pet_id),
+
+    CONSTRAINT chk_vaccine_dates
+        CHECK (
+            next_due_date IS NULL
+            OR next_due_date >= vaccination_date
+        )
+);
+
+-- %% sql
+DESC vaccinations;
+
+-- %% sql
+CREATE TABLE payments (
+    payment_id INT AUTO_INCREMENT PRIMARY KEY,
+    treatment_id INT NOT NULL UNIQUE,
+    amount DECIMAL(10,2) NOT NULL,
+    payment_date DATE,
+    payment_method VARCHAR(30),
+    payment_status VARCHAR(20) DEFAULT 'Pending',
+
+    CONSTRAINT fk_payment_treatment
+        FOREIGN KEY (treatment_id)
+        REFERENCES treatments(treatment_id),
+
+    CONSTRAINT chk_payment_amount
+        CHECK (amount >= 0),
+
+    CONSTRAINT chk_payment_status
+        CHECK (payment_status IN ('Pending', 'Paid'))
+);
+
+-- %% sql
+DESC payments;
+
+-- %% sql
+SHOW TABLES;
+
+-- %% sql
+SELECT
+    TABLE_NAME,
+    TABLE_ROWS
+FROM information_schema.TABLES
+WHERE TABLE_SCHEMA = 'petcare_db';
+
+-- %% sql
+USE petcare_db;
+
+INSERT INTO owners
+(owner_name, phone, email, address)
+VALUES
+('Aarav Sharma', '9876500001', 'aarav@gmail.com', 'Pune'),
+('Priya Patil', '9876500002', 'priya@gmail.com', 'Mumbai'),
+('Rahul Deshmukh', '9876500003', 'rahul@gmail.com', 'Nashik'),
+('Sneha Kulkarni', '9876500004', 'sneha@gmail.com', 'Pune'),
+('Rohan Joshi', '9876500005', 'rohan@gmail.com', 'Nagpur'),
+('Ananya Mehta', '9876500006', 'ananya@gmail.com', 'Mumbai'),
+('Karan Shah', '9876500007', 'karan@gmail.com', 'Aurangabad'),
+('Neha More', '9876500008', 'neha@gmail.com', 'Nashik'),
+('Aditya Pawar', '9876500009', 'aditya@gmail.com', 'Pune'),
+('Isha Verma', '9876500010', 'isha@gmail.com', 'Mumbai');
+
+-- %% sql
+SELECT * FROM owners;
+
+-- %% sql
+SELECT COUNT(*) AS total_owners
+FROM owners;
+
+-- %% md
+-- # PETCARE DATABASE – SAMPLE DATA
+--
+-- ## 2. Pet Records
+--
+-- This section inserts sample pet records into the pets table.
+--
+-- Each pet is associated with an existing owner through owner_id.
+--
+-- ### SQL Concepts
+-- - INSERT INTO
+-- - Foreign Key
+-- - NULL values
+-- - SELECT
+-- - COUNT()
+
+-- %% sql
+-- ==========================================
+-- PETCARE DATABASE MANAGEMENT SYSTEM
+-- TABLE: pets
+-- PURPOSE: Insert sample pet records
+-- ==========================================
+
+USE petcare_db;
+
+-- Insert 15 pets belonging to existing owners
+
+INSERT INTO pets
+(owner_id, pet_name, animal_type, breed, age, gender, weight)
+VALUES
+(1, 'Bruno', 'Dog', 'Labrador', 3, 'Male', 25.50),
+(1, 'Coco', 'Cat', 'Persian', 2, 'Female', 4.20),
+(2, 'Max', 'Dog', 'German Shepherd', 5, 'Male', 32.00),
+(2, 'Milo', 'Cat', 'Siamese', 1, 'Male', 3.80),
+(3, 'Rocky', 'Dog', 'Golden Retriever', 4, 'Male', 28.50),
+(4, 'Luna', 'Cat', 'Persian', 2, 'Female', 4.50),
+(4, 'Bella', 'Dog', 'Pug', 3, 'Female', 8.00),
+(5, 'Charlie', 'Dog', 'Beagle', 2, 'Male', 12.00),
+(6, 'Kitty', 'Cat', 'Domestic Shorthair', 1, 'Female', 3.50),
+(6, 'Daisy', 'Rabbit', 'Holland Lop', 2, 'Female', 2.10),
+(7, 'Oscar', 'Dog', 'Pomeranian', 4, 'Male', 6.50),
+(8, 'Simba', 'Cat', 'Bengal', 3, 'Male', 5.20),
+(9, 'Buddy', 'Dog', 'Bulldog', 5, 'Male', 24.00),
+(10, 'Lily', 'Cat', 'Persian', 2, 'Female', 4.00),
+(10, 'Molly', 'Dog', 'Shih Tzu', 3, 'Female', 7.50);
+
+-- Display all inserted pet records
+
+SELECT * FROM pets;
+
+-- Count the total number of pets
+
+SELECT COUNT(*) AS total_pets
+FROM pets;
+
+-- %% sql
+-- Insert sample veterinary doctors
+
+INSERT INTO doctors
+(doctor_name, specialization, phone, email)
+VALUES
+('Dr. Rahul Mehta', 'General Veterinary', '9810000001', 'rahul.doctor@petcare.com'),
+('Dr. Priya Shah', 'Animal Surgery', '9810000002', 'priya.doctor@petcare.com'),
+('Dr. Amit Joshi', 'Dermatology', '9810000003', 'amit.doctor@petcare.com'),
+('Dr. Sneha Kulkarni', 'Veterinary Dentistry', '9810000004', 'sneha.doctor@petcare.com'),
+('Dr. Karan Patil', 'Animal Nutrition', '9810000005', 'karan.doctor@petcare.com'),
+('Dr. Neha Deshmukh', 'Pet Vaccination', '9810000006', 'neha.doctor@petcare.com'),
+('Dr. Rohan Verma', 'Orthopedics', '9810000007', 'rohan.doctor@petcare.com'),
+('Dr. Isha Rao', 'General Veterinary', '9810000008', 'isha.doctor@petcare.com');
+
+-- Display all doctors
+SELECT * FROM doctors;
+
+-- Count total doctors
+SELECT COUNT(*) AS total_doctors
+FROM doctors;
+
+-- %% sql
+-- Insert veterinary clinic services
+
+INSERT INTO services
+(service_name, description, price)
+VALUES
+('General Checkup', 'Routine health examination', 500.00),
+('Vaccination', 'Standard pet vaccination', 800.00),
+('Dental Cleaning', 'Professional dental cleaning', 1200.00),
+('Grooming', 'Bathing and grooming service', 700.00),
+('Blood Test', 'Complete blood examination', 1000.00),
+('X-Ray', 'Digital X-ray examination', 1500.00),
+('Deworming', 'Internal parasite treatment', 400.00),
+('Wound Dressing', 'Cleaning and dressing wounds', 600.00),
+('Ultrasound', 'Ultrasound examination', 2000.00),
+('Pet Microchipping', 'Pet identification microchip', 900.00),
+('Nail Trimming', 'Pet nail trimming service', 250.00),
+('Emergency Consultation', 'Emergency veterinary consultation', 1800.00);
+
+-- Display all available services
+SELECT * FROM services;
+
+-- Calculate the total number of services
+SELECT COUNT(*) AS total_services
+FROM services;
+
+-- %% sql
+-- Insert sample appointment records
+-- Each appointment is linked to an existing pet and doctor
+
+INSERT INTO appointments
+(pet_id, doctor_id, appointment_date, reason, status)
+VALUES
+(1, 1, '2026-12-10 10:00:00', 'Regular health checkup', 'Completed'),
+(2, 6, '2026-12-11 11:00:00', 'Annual vaccination', 'Completed'),
+(3, 2, '2026-12-12 09:30:00', 'Skin allergy treatment', 'Completed'),
+(4, 1, '2026-12-13 12:00:00', 'General health examination', 'Completed'),
+(5, 7, '2026-12-14 10:30:00', 'Leg injury examination', 'Completed'),
+(6, 6, '2026-12-15 14:00:00', 'Vaccination', 'Completed'),
+(7, 4, '2026-12-16 11:30:00', 'Dental examination', 'Completed'),
+(8, 3, '2026-12-17 09:00:00', 'Skin infection', 'Completed'),
+(9, 5, '2026-12-18 10:00:00', 'Nutrition consultation', 'Scheduled'),
+(10, 1, '2026-12-19 11:00:00', 'Routine checkup', 'Scheduled'),
+(11, 2, '2026-12-20 12:30:00', 'Surgical consultation', 'Scheduled'),
+(12, 6, '2026-12-21 09:30:00', 'Vaccination', 'Scheduled'),
+(13, 7, '2026-12-22 10:30:00', 'Joint pain examination', 'Scheduled'),
+(14, 4, '2026-12-23 14:00:00', 'Dental cleaning', 'Scheduled'),
+(15, 8, '2026-12-24 11:00:00', 'General health checkup', 'Scheduled'),
+(1, 3, '2026-12-05 10:00:00', 'Skin examination', 'Cancelled'),
+(3, 1, '2026-12-06 12:00:00', 'Follow-up consultation', 'Cancelled'),
+(5, 5, '2026-12-07 09:00:00', 'Diet consultation', 'Completed'),
+(8, 8, '2026-12-08 13:00:00', 'General consultation', 'Completed'),
+(10, 2, '2026-12-09 15:00:00', 'Medical examination', 'Completed');
+
+-- Display all appointments
+SELECT * FROM appointments;
+
+-- Count total appointments
+SELECT COUNT(*) AS total_appointments
+FROM appointments;
+
+-- %% sql
+-- Link appointments with their respective services
+
+INSERT INTO appointment_services
+(appointment_id, service_id, quantity, price_at_booking)
+VALUES
+(1, 1, 1, 500.00),
+(1, 5, 1, 1000.00),
+(2, 2, 1, 800.00),
+(3, 1, 1, 500.00),
+(3, 8, 1, 600.00),
+(4, 1, 1, 500.00),
+(5, 6, 1, 1500.00),
+(6, 2, 1, 800.00),
+(7, 3, 1, 1200.00),
+(8, 5, 1, 1000.00),
+(9, 11, 1, 250.00),
+(9, 1, 1, 500.00),
+(10, 1, 1, 500.00),
+(11, 12, 1, 1800.00),
+(12, 2, 1, 800.00),
+(13, 6, 1, 1500.00),
+(14, 3, 1, 1200.00),
+(15, 1, 1, 500.00),
+(18, 11, 1, 250.00),
+(19, 1, 1, 500.00),
+(20, 5, 1, 1000.00);
+
+-- Display appointment-service relationships
+SELECT * FROM appointment_services;
+
+-- Count total service entries
+SELECT COUNT(*) AS total_service_entries
+FROM appointment_services;
+
+-- %% sql
+-- Insert treatment records for completed appointments
+
+INSERT INTO treatments
+(appointment_id, diagnosis, treatment_notes, treatment_cost, treatment_date)
+VALUES
+(1, 'Routine Checkup', 'Pet is healthy. No major concerns.', 500.00, '2026-12-10'),
+(2, 'Vaccination', 'Annual vaccination administered successfully.', 800.00, '2026-12-11'),
+(3, 'Skin Allergy', 'Prescribed medication for skin irritation.', 1100.00, '2026-12-12'),
+(4, 'General Examination', 'Healthy condition confirmed.', 500.00, '2026-12-13'),
+(5, 'Leg Injury', 'Minor injury treated and medication prescribed.', 1800.00, '2026-12-14'),
+(6, 'Vaccination', 'Vaccination completed successfully.', 800.00, '2026-12-15'),
+(7, 'Dental Problem', 'Dental cleaning completed.', 1200.00, '2026-12-16'),
+(8, 'Skin Infection', 'Treatment provided for skin infection.', 1300.00, '2026-12-17'),
+(18, 'Diet Consultation', 'Diet plan recommended.', 750.00, '2026-12-07'),
+(19, 'General Consultation', 'General health assessment completed.', 500.00, '2026-12-08'),
+(20, 'Medical Examination', 'Medical examination completed.', 1000.00, '2026-12-09');
+
+-- View all treatment records
+SELECT * FROM treatments;
+
+-- Calculate total treatment records
+SELECT COUNT(*) AS total_treatments
+FROM treatments;
+
+-- %% sql
+-- Insert pet vaccination history and upcoming schedules
+
+INSERT INTO vaccinations
+(pet_id, vaccine_name, vaccination_date, next_due_date)
+VALUES
+(1, 'Rabies Vaccine', '2026-01-10', '2027-01-10'),
+(2, 'Feline Tricat Vaccine', '2026-03-15', '2027-03-15'),
+(3, 'DHPP Vaccine', '2026-02-20', '2027-02-20'),
+(4, 'Rabies Vaccine', '2026-04-12', '2027-04-12'),
+(5, 'Rabies Vaccine', '2026-05-18', '2027-05-18'),
+(6, 'Feline Tricat Vaccine', '2026-06-10', '2027-06-10'),
+(7, 'DHPP Vaccine', '2026-07-05', '2027-07-05'),
+(8, 'Rabies Vaccine', '2026-08-14', '2027-08-14'),
+(9, 'Rabies Vaccine', '2026-09-01', '2027-09-01'),
+(10, 'Rabbit Hemorrhagic Disease Vaccine', '2026-10-10', '2027-01-10'),
+(11, 'DHPP Vaccine', '2026-11-05', '2027-11-05'),
+(12, 'Rabies Vaccine', '2026-11-20', '2027-11-20'),
+(13, 'Rabies Vaccine', '2026-12-01', '2027-12-01'),
+(14, 'Feline Tricat Vaccine', '2026-12-05', '2027-12-05'),
+(15, 'DHPP Vaccine', '2026-12-10', '2027-12-10');
+
+-- Display vaccination records
+SELECT * FROM vaccinations;
+
+-- Count total vaccination records
+SELECT COUNT(*) AS total_vaccinations
+FROM vaccinations;
+
+-- %% sql
+-- Insert payment records for completed treatments
+
+INSERT INTO payments
+(treatment_id, amount, payment_date, payment_method, payment_status)
+VALUES
+(1, 500.00, '2026-12-10', 'UPI', 'Paid'),
+(2, 800.00, '2026-12-11', 'Cash', 'Paid'),
+(3, 1100.00, '2026-12-12', 'Card', 'Paid'),
+(4, 500.00, '2026-12-13', 'UPI', 'Paid'),
+(5, 1800.00, '2026-12-14', 'Cash', 'Paid'),
+(6, 800.00, '2026-12-15', 'UPI', 'Paid'),
+(7, 1200.00, '2026-12-16', 'Card', 'Paid'),
+(8, 1300.00, '2026-12-17', 'UPI', 'Paid'),
+(9, 750.00, '2026-12-07', 'Cash', 'Paid'),
+(10, 500.00, NULL, NULL, 'Pending'),
+(11, 1000.00, NULL, NULL, 'Pending');
+
+-- Display all payment records
+SELECT * FROM payments;
+
+-- Count total payments
+SELECT COUNT(*) AS total_payments
+FROM payments;
+
+-- Calculate total revenue from paid payments
+SELECT SUM(amount) AS total_revenue
+FROM payments
+WHERE payment_status = 'Paid';
+
+-- %% sql
+-- PETCARE DATABASE: DATA VERIFICATION
+
+USE petcare_db;
+
+-- Check record counts in all nine tables
+
+SELECT 'owners' AS table_name, COUNT(*) AS total_records FROM owners
+UNION ALL
+SELECT 'pets', COUNT(*) FROM pets
+UNION ALL
+SELECT 'doctors', COUNT(*) FROM doctors
+UNION ALL
+SELECT 'services', COUNT(*) FROM services
+UNION ALL
+SELECT 'appointments', COUNT(*) FROM appointments
+UNION ALL
+SELECT 'appointment_services', COUNT(*) FROM appointment_services
+UNION ALL
+SELECT 'treatments', COUNT(*) FROM treatments
+UNION ALL
+SELECT 'vaccinations', COUNT(*) FROM vaccinations
+UNION ALL
+SELECT 'payments', COUNT(*) FROM payments;
+
+-- %% sql
+-- PETCARE: DATABASE VERIFICATION
+
+USE petcare_db;
+
+-- Check records in all tables
+
+SELECT 'owners' AS table_name, COUNT(*) AS total_records FROM owners
+UNION ALL
+SELECT 'pets', COUNT(*) FROM pets
+UNION ALL
+SELECT 'doctors', COUNT(*) FROM doctors
+UNION ALL
+SELECT 'services', COUNT(*) FROM services
+UNION ALL
+SELECT 'appointments', COUNT(*) FROM appointments
+UNION ALL
+SELECT 'appointment_services', COUNT(*) FROM appointment_services
+UNION ALL
+SELECT 'treatments', COUNT(*) FROM treatments
+UNION ALL
+SELECT 'vaccinations', COUNT(*) FROM vaccinations
+UNION ALL
+SELECT 'payments', COUNT(*) FROM payments;
+
+-- %% sql
+-- PETCARE: BASIC SQL OPERATIONS
+
+USE petcare_db;
+
+-- 1. Display all pet records
+SELECT * FROM pets;
+
+-- 2. Display selected columns
+SELECT pet_name, animal_type, breed
+FROM pets;
+
+-- 3. Find all dogs
+SELECT *
+FROM pets
+WHERE animal_type = 'Dog';
+
+-- 4. Find pets older than 2 years
+SELECT *
+FROM pets
+WHERE age > 2;
+
+-- 5. Display unique animal types
+SELECT DISTINCT animal_type
+FROM pets;
+
+-- %% sql
+-- Find female pets
+SELECT *
+FROM pets
+WHERE gender = 'Female';
+
+-- Find pets weighing more than 10 kg
+SELECT pet_name, weight
+FROM pets
+WHERE weight > 10;
+
+-- %% sql
+-- PETCARE: SORTING AND FILTERING
+
+-- 1. Sort pets by name (ascending)
+SELECT *
+FROM pets
+ORDER BY pet_name ASC;
+
+-- 2. Sort pets by age (descending)
+SELECT pet_name, age
+FROM pets
+ORDER BY age DESC;
+
+-- 3. Display the first five pets
+SELECT *
+FROM pets
+LIMIT 5;
+
+-- 4. Find dogs older than 2 years
+SELECT *
+FROM pets
+WHERE animal_type = 'Dog' AND age > 2;
+
+-- 5. Find cats or rabbits
+SELECT *
+FROM pets
+WHERE animal_type = 'Cat' OR animal_type = 'Rabbit';
+
+-- 6. Find pets aged between 2 and 4 years
+SELECT *
+FROM pets
+WHERE age BETWEEN 2 AND 4;
+
+-- 7. Find pets whose names start with B
+SELECT *
+FROM pets
+WHERE pet_name LIKE 'B%';
+
+-- 8. Find pets weighing more than 5 kg but less than 25 kg
+SELECT *
+FROM pets
+WHERE weight > 5 AND weight < 25;
+
+-- %% sql
+-- PETCARE: AGGREGATE FUNCTIONS
+
+-- 1. Count total pets
+SELECT COUNT(*) AS total_pets
+FROM pets;
+
+-- 2. Calculate average pet age
+SELECT AVG(age) AS average_age
+FROM pets;
+
+-- 3. Find the youngest pet
+SELECT MIN(age) AS youngest_age
+FROM pets;
+
+-- 4. Find the oldest pet
+SELECT MAX(age) AS oldest_age
+FROM pets;
+
+-- 5. Calculate average pet weight
+SELECT ROUND(AVG(weight), 2) AS average_weight
+FROM pets;
+
+-- 6. Calculate total service prices
+SELECT SUM(price) AS total_service_value
+FROM services;
+
+-- 7. Find the highest-priced service
+SELECT MAX(price) AS highest_service_price
+FROM services;
+
+-- 8. Find the lowest-priced service
+SELECT MIN(price) AS lowest_service_price
+FROM services;
+
+-- %% sql
+-- PETCARE: GROUPING AND FILTERING GROUPS
+
+-- Count pets by animal type
+SELECT animal_type, COUNT(*) AS total_pets
+FROM pets
+GROUP BY animal_type;
+
+-- Calculate average age by animal type
+SELECT animal_type, AVG(age) AS average_age
+FROM pets
+GROUP BY animal_type;
+
+-- Count appointments by status
+SELECT status, COUNT(*) AS total_appointments
+FROM appointments
+GROUP BY status;
+
+-- Find doctors handling more than 2 appointments
+SELECT doctor_id, COUNT(*) AS total_appointments
+FROM appointments
+GROUP BY doctor_id
+HAVING COUNT(*) > 2;
+
+-- Calculate average service price by service name
+SELECT service_name, AVG(price) AS average_price
+FROM services
+GROUP BY service_name;
+
+-- %% sql
+-- PETCARE: INNER JOIN OPERATIONS
+
+-- 1. Display pets with their owners
+
+SELECT
+    p.pet_name,
+    p.animal_type,
+    o.owner_name,
+    o.phone
+FROM pets p
+INNER JOIN owners o
+ON p.owner_id = o.owner_id;
+
+-- 2. Display appointments with pet and doctor details
+
+SELECT
+    a.appointment_id,
+    p.pet_name,
+    d.doctor_name,
+    a.appointment_date,
+    a.status
+FROM appointments a
+INNER JOIN pets p
+ON a.pet_id = p.pet_id
+INNER JOIN doctors d
+ON a.doctor_id = d.doctor_id;
+
+-- %% sql
+-- 3. Display all owners and their pets
+
+SELECT
+    o.owner_name,
+    p.pet_name,
+    p.animal_type
+FROM owners o
+LEFT JOIN pets p
+ON o.owner_id = p.owner_id;
+
+-- 4. Find owners who do not have pets
+
+SELECT
+    o.owner_id,
+    o.owner_name
+FROM owners o
+LEFT JOIN pets p
+ON o.owner_id = p.owner_id
+WHERE p.pet_id IS NULL;
+
+-- %% sql
+-- 5. Display all doctors and their appointments
+
+SELECT
+    d.doctor_name,
+    a.appointment_id,
+    a.appointment_date,
+    a.status
+FROM appointments a
+RIGHT JOIN doctors d
+ON a.doctor_id = d.doctor_id;
+
+-- %% sql
+-- 6. Display complete treatment and payment details
+
+SELECT
+    p.pet_name,
+    o.owner_name,
+    d.doctor_name,
+    t.diagnosis,
+    t.treatment_cost,
+    pay.amount,
+    pay.payment_status
+FROM treatments t
+INNER JOIN appointments a
+ON t.appointment_id = a.appointment_id
+INNER JOIN pets p
+ON a.pet_id = p.pet_id
+INNER JOIN owners o
+ON p.owner_id = o.owner_id
+INNER JOIN doctors d
+ON a.doctor_id = d.doctor_id
+LEFT JOIN payments pay
+ON t.treatment_id = pay.treatment_id;
+
+-- %% sql
+-- 7. Display services booked for each appointment
+
+SELECT
+    a.appointment_id,
+    p.pet_name,
+    s.service_name,
+    aps.quantity,
+    aps.price_at_booking
+FROM appointment_services aps
+INNER JOIN appointments a
+ON aps.appointment_id = a.appointment_id
+INNER JOIN pets p
+ON a.pet_id = p.pet_id
+INNER JOIN services s
+ON aps.service_id = s.service_id;
+
+-- %% sql
+SELECT pet_name, weight
+FROM pets
+WHERE weight > (
+    SELECT AVG(weight)
+    FROM pets
+);
+
+-- %% sql
+SELECT pet_name, animal_type
+FROM pets
+WHERE owner_id IN (
+    SELECT owner_id
+    FROM owners
+    WHERE owner_name = 'Aarav Sharma'
+);
+
+-- %% sql
+SELECT doctor_name, specialization
+FROM doctors d
+WHERE EXISTS (
+    SELECT 1
+    FROM appointments a
+    WHERE a.doctor_id = d.doctor_id
+);
+
+-- %% sql
+SELECT doctor_name, specialization
+FROM doctors d
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM appointments a
+    WHERE a.doctor_id = d.doctor_id
+);
+
+-- %% sql
+CREATE VIEW pet_owner_details AS
+SELECT p.pet_id, p.pet_name, p.animal_type,
+       o.owner_name, o.phone
+FROM pets p
+INNER JOIN owners o
+ON p.owner_id = o.owner_id;
+
+-- %% sql
+CREATE VIEW appointment_details AS
+SELECT a.appointment_id, p.pet_name,
+       d.doctor_name, a.appointment_date, a.status
+FROM appointments a
+INNER JOIN pets p ON a.pet_id = p.pet_id
+INNER JOIN doctors d ON a.doctor_id = d.doctor_id;
+
+-- %% sql
+CREATE VIEW clinic_revenue_summary AS
+SELECT payment_status,
+       COUNT(*) AS total_payments,
+       SUM(amount) AS total_amount
+FROM payments
+GROUP BY payment_status;
+
+-- %% sql
+SELECT * FROM pet_owner_details;
+
+SELECT * FROM appointment_details;
+
+SELECT * FROM clinic_revenue_summary;
+
+-- %% sql
+CREATE INDEX idx_pet_name
+ON pets(pet_name);
+
+CREATE INDEX idx_appointment_date
+ON appointments(appointment_date);
+
+CREATE INDEX idx_vaccine_due_date
+ON vaccinations(next_due_date);
+
+-- %% sql
+SHOW INDEX FROM pets;
+
+SHOW INDEX FROM appointments;
+
+SHOW INDEX FROM vaccinations;
+
+-- %% sql
+EXPLAIN
+SELECT *
+FROM pets
+WHERE pet_name = 'Bruno';
+
+-- %% sql
+EXPLAIN
+SELECT *
+FROM appointments
+WHERE appointment_date >= '2026-12-15';
+
+-- %% sql
+START TRANSACTION;
+
+INSERT INTO owners (owner_name, phone, email, address)
+VALUES ('Test Owner', '9000000001', 'testowner@example.com', 'Pune');
+
+COMMIT;
+
+-- %% sql
+START TRANSACTION;
+
+INSERT INTO owners (owner_name, phone, email, address)
+VALUES ('Temporary Owner', '9000000002', 'temporary@example.com', 'Mumbai');
+
+ROLLBACK;
+
+-- %% sql
+SELECT *
+FROM owners
+WHERE owner_name IN ('Test Owner', 'Temporary Owner');
+
+-- %% sql
+START TRANSACTION;
+
+INSERT INTO owners (owner_name, phone, email, address)
+VALUES ('Owner One', '9000000003', 'ownerone@example.com', 'Nashik');
+
+SAVEPOINT first_save;
+
+INSERT INTO owners (owner_name, phone, email, address)
+VALUES ('Owner Two', '9000000004', 'ownertwo@example.com', 'Mumbai');
+
+ROLLBACK TO first_save;
+
+COMMIT;
+
+-- %% sql
+SELECT *
+FROM owners
+WHERE owner_name IN ('Owner One', 'Owner Two');
+
+-- %% sql
+SELECT status, COUNT(*) AS total_appointments
+FROM appointments
+GROUP BY status;
+
+-- %% sql
+SELECT d.doctor_name,
+       COUNT(a.appointment_id) AS total_appointments
+FROM doctors d
+LEFT JOIN appointments a ON d.doctor_id = a.doctor_id
+GROUP BY d.doctor_id, d.doctor_name
+ORDER BY total_appointments DESC;
+
+-- %% sql
+SELECT payment_status,
+       COUNT(*) AS total_transactions,
+       SUM(amount) AS total_amount
+FROM payments
+GROUP BY payment_status;
+
+-- %% sql
+SELECT p.pet_name, v.vaccine_name, v.next_due_date
+FROM vaccinations v
+JOIN pets p ON v.pet_id = p.pet_id
+WHERE v.next_due_date >= CURDATE()
+ORDER BY v.next_due_date;
+
+-- %% sql
+SELECT s.service_name,
+       SUM(aps.quantity) AS total_bookings
+FROM services s
+JOIN appointment_services aps ON s.service_id = aps.service_id
+GROUP BY s.service_id, s.service_name
+ORDER BY total_bookings DESC;
+
+-- %% sql
+SELECT p.pet_name, t.diagnosis,
+       t.treatment_cost, t.treatment_date
+FROM treatments t
+JOIN appointments a ON t.appointment_id = a.appointment_id
+JOIN pets p ON a.pet_id = p.pet_id
+ORDER BY t.treatment_date DESC;
+
+-- %% sql
+SELECT *
+FROM owners
+WHERE phone = '9876501234';
+
+-- %% sql
+SELECT * FROM owners
+WHERE owner_name = 'Chaitali';
+
+-- %% sql
+SELECT * FROM owners
+WHERE owner_name = 'Chaitali';
+
+-- %% sql
+USE petcare_db;
+
+SELECT
+    p.pet_id,
+    p.pet_name,
+    p.animal_type,
+    p.breed,
+    o.owner_name
+FROM pets p
+INNER JOIN owners o
+ON p.owner_id = o.owner_id
+ORDER BY p.pet_id DESC;
+
+-- %% sql
+USE petcare_db;
+
+SELECT pet_id, pet_name, animal_type, breed
+FROM pets
+WHERE pet_id = 1;
+
+-- %% sql
+SELECT animal_type, COUNT(*) AS total_pets
+FROM pets
+GROUP BY animal_type
+ORDER BY total_pets DESC;
+
+-- %% sql
+USE petcare_db;
+
+SELECT
+    o.owner_name,
+    COUNT(p.pet_id) AS total_pets
+FROM owners o
+LEFT JOIN pets p
+    ON o.owner_id = p.owner_id
+GROUP BY o.owner_id, o.owner_name
+ORDER BY total_pets DESC;
+
+-- %% sql
+USE petcare_db;
+
+SELECT
+    d.doctor_name,
+    COUNT(a.appointment_id) AS total_appointments
+FROM doctors d
+LEFT JOIN appointments a
+    ON d.doctor_id = a.doctor_id
+GROUP BY d.doctor_id, d.doctor_name
+ORDER BY total_appointments DESC;
+
+-- %% sql
+USE petcare_db;
+
+SELECT
+    payment_status,
+    COUNT(*) AS total_payments,
+    SUM(amount) AS total_amount,
+    AVG(amount) AS average_amount
+FROM payments
+GROUP BY payment_status;
+
+-- %% sql
+USE petcare_db;
+
+SELECT
+    p.pet_name,
+    p.animal_type,
+    v.vaccine_name,
+    v.vaccination_date,
+    v.next_due_date
+FROM vaccinations v
+INNER JOIN pets p
+    ON v.pet_id = p.pet_id
+WHERE v.next_due_date >= CURDATE()
+ORDER BY v.next_due_date ASC;

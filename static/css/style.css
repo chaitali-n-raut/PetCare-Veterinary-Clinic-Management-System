@@ -1,0 +1,439 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7f6;
+    color: #263b35;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 240px;
+    background: #173f35;
+    color: white;
+    padding: 25px 18px;
+}
+
+.logo {
+    margin-bottom: 35px;
+    font-size: 25px;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sidebar nav a {
+    color: #dcebe5;
+    text-decoration: none;
+    padding: 13px;
+    border-radius: 8px;
+}
+
+.sidebar nav a:hover {
+    background: #286454;
+    color: white;
+}
+
+.main-content {
+    flex: 1;
+    padding: 35px;
+}
+
+.topbar {
+    margin-bottom: 30px;
+}
+
+.topbar h1 {
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.topbar p {
+    color: #71817b;
+}
+
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.stat-card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+}
+
+.stat-card h3 {
+    color: #71817b;
+    font-size: 15px;
+    margin-bottom: 15px;
+}
+
+.stat-card h1 {
+    color: #176b52;
+    font-size: 32px;
+}
+
+@media (max-width: 900px) {
+    .dashboard-cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+    }
+
+    .dashboard-cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+
+input {
+    padding: 11px;
+    margin: 12px 8px 12px 0;
+    border: 1px solid #d5e0db;
+    border-radius: 6px;
+}
+
+button {
+    padding: 11px 18px;
+    background: #176b52;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #124d3d;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    padding: 13px;
+    text-align: left;
+    border-bottom: 1px solid #e5ece8;
+}
+
+th {
+    background: #edf4f0;
+}
+
+
+/* Simple and consistent buttons */
+
+.btn-primary,
+.btn-edit,
+.btn-delete {
+    display: inline-block;
+    padding: 10px 16px;
+    background: #176b52;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn-primary:hover,
+.btn-edit:hover,
+.btn-delete:hover {
+    background: #124d3d;
+}
+
+.btn-edit {
+    list-style: none;
+}
+
+.btn-edit::-webkit-details-marker {
+    display: none;
+}
+
+.owner-actions {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.owner-actions form,
+.owner-actions details {
+    margin: 0;
+}
+
+.owner-actions .btn-edit,
+.owner-actions .btn-delete {
+    margin: 0;
+}
+
+
+/* PET PAGE FORM DESIGN */
+
+.pet-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 25px;
+    row-gap: 5px;
+    margin-top: 20px;
+}
+
+.pet-form label {
+    display: block;
+    font-weight: 600;
+    font-size: 14px;
+    margin-top: 10px;
+}
+
+.pet-form input,
+.pet-form select {
+    display: block;
+    width: 100%;
+    padding: 11px;
+    margin: 7px 0 10px;
+    border: 1px solid #d5e0db;
+    border-radius: 6px;
+    background: white;
+}
+
+.pet-form button {
+    grid-column: 1 / -1;
+    width: fit-content;
+    margin-top: 10px;
+}
+
+/* SEARCH AND FILTER */
+
+.pet-filter-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.pet-filter-form label {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.pet-filter-form input,
+.pet-filter-form select {
+    padding: 10px;
+    margin: 0;
+    border: 1px solid #d5e0db;
+    border-radius: 6px;
+    min-width: 160px;
+}
+
+.pet-filter-form a {
+    color: #176b52;
+    font-weight: 600;
+}
+
+/* RESPONSIVE PET FORMS */
+
+@media (max-width: 600px) {
+    .pet-form {
+        grid-template-columns: 1fr;
+    }
+
+    .pet-form button {
+        grid-column: 1;
+        width: 100%;
+    }
+
+    .pet-filter-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .pet-filter-form input,
+    .pet-filter-form select,
+    .pet-filter-form button {
+        width: 100%;
+    }
+}
+
+
+
+/* OWNER SEARCH FORM */
+
+.owner-search-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.owner-search-form input {
+    width: 280px;
+    max-width: 100%;
+    padding: 11px;
+    margin: 0;
+    border: 1px solid #d5e0db;
+    border-radius: 6px;
+}
+
+.owner-search-form a {
+    color: #176b52;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.owner-search-form a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+    .owner-search-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .owner-search-form input,
+    .owner-search-form button {
+        width: 100%;
+    }
+}
+
+
+
+/* APPOINTMENT SEARCH AND FILTER */
+
+.appointment-filter-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.appointment-filter-form label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.appointment-filter-form input,
+.appointment-filter-form select {
+    padding: 10px;
+    margin: 0;
+    border: 1px solid #d5e0db;
+    border-radius: 6px;
+    background: white;
+}
+
+.appointment-filter-form a {
+    color: #176b52;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.appointment-filter-form a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+    .appointment-filter-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .appointment-filter-form input,
+    .appointment-filter-form select,
+    .appointment-filter-form button {
+        width: 100%;
+    }
+}
+
+
+.vaccination-filter-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.vaccination-filter-form label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.vaccination-filter-form select {
+    padding: 10px;
+    border: 1px solid #d5e0db;
+    border-radius: 6px;
+    background: white;
+}
+
+.vaccination-filter-form a {
+    color: #176b52;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.vaccine-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #eeeeee;
+}
+
+.vaccine-status.overdue {
+    background: #ffe2e2;
+    color: #b42318;
+}
+
+.vaccine-status.due-soon {
+    background: #fff0cf;
+    color: #946200;
+}
+
+.vaccine-status.up-to-date {
+    background: #dff5e8;
+    color: #176b52;
+}
+
+@media (max-width: 600px) {
+    .vaccination-filter-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .vaccination-filter-form select,
+    .vaccination-filter-form button {
+        width: 100%;
+    }
+}

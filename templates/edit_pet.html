@@ -1,0 +1,59 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Pet | PetCare{% endblock %}
+
+{% block content %}
+
+<h1>Edit Pet</h1>
+
+<div class="stat-card" style="margin-top: 25px;">
+
+    <form method="POST">
+
+        <label>Pet Name</label>
+        <input type="text" name="pet_name" value="{{ pet.pet_name }}" required>
+
+        <label>Animal Type</label>
+        <select name="animal_type" required>
+            <option value="Dog" {% if pet.animal_type == 'Dog' %}selected{% endif %}>Dog</option>
+            <option value="Cat" {% if pet.animal_type == 'Cat' %}selected{% endif %}>Cat</option>
+            <option value="Rabbit" {% if pet.animal_type == 'Rabbit' %}selected{% endif %}>Rabbit</option>
+            <option value="Bird" {% if pet.animal_type == 'Bird' %}selected{% endif %}>Bird</option>
+            <option value="Other" {% if pet.animal_type == 'Other' %}selected{% endif %}>Other</option>
+        </select>
+
+        <label>Breed</label>
+        <input type="text" name="breed" value="{{ pet.breed or '' }}">
+
+        <label>Age</label>
+        <input type="number" name="age" min="0" value="{{ pet.age or '' }}">
+
+        <label>Gender</label>
+        <select name="gender">
+            <option value="">Select Gender</option>
+            <option value="Male" {% if pet.gender == 'Male' %}selected{% endif %}>Male</option>
+            <option value="Female" {% if pet.gender == 'Female' %}selected{% endif %}>Female</option>
+            <option value="Unknown" {% if pet.gender == 'Unknown' %}selected{% endif %}>Unknown</option>
+        </select>
+
+        <label>Weight (kg)</label>
+        <input type="number" name="weight" step="0.01" min="0.01" value="{{ pet.weight or '' }}">
+
+        <label>Pet Owner</label>
+        <select name="owner_id" required>
+            {% for owner in owners %}
+            <option value="{{ owner.owner_id }}"
+                {% if owner.owner_id == pet.owner_id %}selected{% endif %}>
+                {{ owner.owner_name }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Update Pet</button>
+
+    </form>
+
+</div>
+
+{% endblock %}

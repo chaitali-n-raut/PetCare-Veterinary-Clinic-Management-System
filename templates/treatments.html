@@ -1,0 +1,37 @@
+
+{% extends "base.html" %}
+{% block title %}Treatments | PetCare{% endblock %}
+{% block content %}
+<h1>Treatments</h1>
+<p>View pet diagnosis and treatment history.</p>
+
+<div class="stat-card" style="margin-top: 25px;">
+    <h2>Treatment Records</h2>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Pet</th>
+                    <th>Diagnosis</th>
+                    <th>Notes</th>
+                    <th>Cost</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for treatment in treatments %}
+                <tr>
+                    <td>{{ treatment.treatment_id }}</td>
+                    <td>{{ treatment.pet_name }}</td>
+                    <td>{{ treatment.diagnosis }}</td>
+                    <td>{{ treatment.treatment_notes or '-' }}</td>
+                    <td>₹{{ treatment.treatment_cost }}</td>
+                    <td>{{ treatment.treatment_date }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

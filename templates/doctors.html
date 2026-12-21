@@ -1,0 +1,35 @@
+
+{% extends "base.html" %}
+{% block title %}Doctors | PetCare{% endblock %}
+{% block content %}
+<h1>Doctors</h1>
+<p>View registered clinic doctors.</p>
+
+<div class="stat-card" style="margin-top: 25px;">
+    <h2>Doctor Records</h2>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Specialization</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for doctor in doctors %}
+                <tr>
+                    <td>{{ doctor.doctor_id }}</td>
+                    <td>{{ doctor.doctor_name }}</td>
+                    <td>{{ doctor.specialization }}</td>
+                    <td>{{ doctor.phone }}</td>
+                    <td>{{ doctor.email or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
